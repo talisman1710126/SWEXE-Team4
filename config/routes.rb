@@ -5,11 +5,13 @@ Rails.application.routes.draw do
   root "public/spots#index"
 
   namespace :public do
-    resources :spots, only: [:index, :show]
+    resources :spots, only: %i[index show] do
+      resources :visits, only: %i[create destroy]
+    end
   end
 
   namespace :admin do
-    resources :spots, except: [:show]
+    resources :spots, except: %i[show]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

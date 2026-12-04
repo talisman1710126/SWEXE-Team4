@@ -1,6 +1,10 @@
 require "test_helper"
 
 class Public::SpotsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in_as users(:one)
+  end
+
   test "root lists registered spots" do
     get root_path
 

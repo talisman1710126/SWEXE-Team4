@@ -22,16 +22,18 @@
           <% elsif @visit&.want_to_go? %>
             <p class="visit-status" role="status">Saved</p>
             <%= button_to "Remove from Want to go",
-                  public_spot_visit_path(@spot, @visit),
+                  public_spot_visit_path(@spot),
                   method: :delete,
                   class: "button button-secondary" %>
           <% else %>
             <%= button_to "Want to go",
-                  public_spot_visits_path(@spot),
+                  public_spot_visit_path(@spot),
                   method: :post,
                   class: "button button-primary" %>
           <% end %>
         </section>
+      <% elsif current_user.nil? %>
+        <p><%= link_to "Log in to save this spot", new_session_path %></p>
       <% end %>
 
       <section class="detail-section">

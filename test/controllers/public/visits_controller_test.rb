@@ -8,7 +8,7 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     assert_select "button", text: "Want to go"
 
     assert_difference -> { Visit.where(user: users(:one), spot: spots(:one)).count }, 1 do
-      post public_spot_visits_path(spots(:one))
+      post public_spot_visit_path(spots(:one))
     end
 
     visit = Visit.find_by!(user: users(:one), spot: spots(:one))
@@ -28,7 +28,7 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     existing_visit = Visit.create!(user: users(:one), spot: spots(:one), status: :want_to_go)
 
     assert_no_difference "Visit.count" do
-      post public_spot_visits_path(spots(:one))
+      post public_spot_visit_path(spots(:one))
     end
 
     assert_equal existing_visit, Visit.find_by!(user: users(:one), spot: spots(:one))
@@ -39,7 +39,7 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     visited = Visit.create!(user: users(:one), spot: spots(:one), status: :visited, visited_at: 1.day.ago)
 
     assert_no_difference "Visit.count" do
-      post public_spot_visits_path(spots(:one))
+      post public_spot_visit_path(spots(:one))
     end
 
     assert_equal "visited", visited.reload.status
@@ -58,7 +58,7 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     visited = Visit.create!(user: users(:two), spot: spots(:one), status: :visited)
 
     assert_difference "Visit.count", -1 do
-      delete public_spot_visit_path(spots(:one), wanted)
+      delete public_spot_visit_path(spots(:one))
     end
 
     assert_not Visit.exists?(wanted.id)
@@ -72,9 +72,10 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     visited = Visit.create!(user: users(:one), spot: spots(:one), status: :visited)
 
     assert_no_difference "Visit.count" do
-      delete public_spot_visit_path(spots(:one), visited)
+      delete public_spot_visit_path(spots(:one))
     end
 
+    assert_response :not_found
     assert_equal "visited", visited.reload.status
   end
 
@@ -82,21 +83,29 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     wanted = Visit.create!(user: users(:two), spot: spots(:one), status: :want_to_go)
 
-    delete public_spot_visit_path(spots(:one), wanted)
+    delete public_spot_visit_path(spots(:one))
 
     assert_response :not_found
     assert_equal "want_to_go", wanted.reload.status
   end
 
+  test "redirects guests to sign in before registering a visit" do
+    assert_no_difference "Visit.count" do
+      post public_spot_visit_path(spots(:one))
+    end
+
+    assert_redirected_to new_session_path
+  end
+
   test "requires a tourist to register a visit" do
     sign_in_as users(:admin)
 
-    post public_spot_visits_path(spots(:one))
+    post public_spot_visit_path(spots(:one))
 
     assert_redirected_to public_spots_path
     assert_equal "This feature is available to tourists only.", flash[:alert]
     assert_no_difference "Visit.count" do
-      post public_spot_visits_path(spots(:one))
+      post public_spot_visit_path(spots(:one))
     end
   end
 end

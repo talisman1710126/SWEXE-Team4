@@ -85,7 +85,8 @@ erDiagram
     USERS {
         bigint id PK
         string name
-        string email
+        string email_address
+        string password_digest
         integer role "0:観光客 1:管理者"
     }
     SPOTS {
@@ -102,7 +103,7 @@ erDiagram
         bigint id PK
         bigint user_id FK
         bigint spot_id FK
-        integer status "0:行きたい 1:訪問済み"
+        integer status "0:want_to_go 1:visited"
         datetime visited_at "チェックイン日時"
     }
 ```

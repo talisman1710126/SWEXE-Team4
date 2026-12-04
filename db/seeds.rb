@@ -70,3 +70,12 @@ spots.each do |attrs|
 end
 
 puts "Spots: #{Spot.count}"
+
+# 管理者ユーザー（パスワードは環境変数 ADMIN_PASSWORD で変えられる）
+User.find_or_create_by!(email_address: "admin@example.com") do |user|
+  user.name = "管理者"
+  user.password = ENV.fetch("ADMIN_PASSWORD", "password123")
+  user.role = :admin
+end
+
+puts "Users: #{User.count}"

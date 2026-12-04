@@ -26,6 +26,16 @@
   <body>
     <nav class="site-nav" aria-label="Main navigation">
       <%= link_to "Infrastructure Spots", root_path, class: "site-brand" %>
+      <% if current_user %>
+        <% if current_user.admin? %>
+          <%= link_to "スポット管理", admin_spots_path %>
+        <% end %>
+        <span><%= current_user.name %></span>
+        <%= button_to "Log out", session_path, method: :delete %>
+      <% else %>
+        <%= link_to "Log in", new_session_path %>
+        <%= link_to "Sign up", new_registration_path %>
+      <% end %>
     </nav>
     <% if notice %><p style="color: green"><%= notice %></p><% end %>
     <% if alert %><p style="color: red"><%= alert %></p><% end %>

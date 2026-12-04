@@ -1,4 +1,6 @@
 class Public::SpotsController < ApplicationController
+  allow_unauthenticated_access only: %i[index show]
+
   MAX_SPOT_DISTANCE_KM = 20_100
 
   def index

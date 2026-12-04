@@ -1,4 +1,5 @@
 class Admin::SpotsController < ApplicationController
+  before_action :require_admin
   before_action :set_spot, only: [:edit, :update, :destroy]
 
   def index

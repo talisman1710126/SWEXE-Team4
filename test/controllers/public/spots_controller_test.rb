@@ -37,6 +37,22 @@ class Public::SpotsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".spot-card" do |cards|
       assert_equal [ nearest.id.to_s, farther.id.to_s ], cards.map { |card| card["data-spot-id"] }
     end
+    assert_select ".spot-distance", count: 2
+    assert_select ".spot-distance", text: /km away/
+    assert_select "[data-spot-id='#{nearest.id}'] .spot-distance", text: "1.5 km away"
+  end
+
+  test "shows stamp markers only for spots visited by the signed-in tourist" do
+    sign_in_as(users(:one))
+    users(:one).visits.create!(spot: spots(:one), status: :visited)
+    users(:one).visits.create!(spot: spots(:two), status: :want_to_go)
+    users(:two).visits.create!(spot: spots(:two), status: :visited)
+
+    get public_spots_path
+
+    assert_response :success
+    assert_select "[data-spot-id='#{spots(:one).id}'] .stamp-badge", text: /Stamped/
+    assert_select "[data-spot-id='#{spots(:two).id}'] .stamp-badge", count: 0
   end
 
   test "shows spot details and an embedded map" do

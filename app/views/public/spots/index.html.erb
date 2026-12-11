@@ -45,8 +45,16 @@
               <div class="spot-image-placeholder" aria-hidden="true"><span><%= spot.category.humanize %></span></div>
             <% end %>
             <div class="spot-card-content">
-              <span class="category-pill"><%= spot.category.humanize %></span>
+              <div class="spot-card-badges">
+                <span class="category-pill"><%= spot.category.humanize %></span>
+                <% if @visited_spot_ids.include?(spot.id) %>
+                  <span class="stamp-badge"><span aria-hidden="true">✓</span> Stamped</span>
+                <% end %>
+              </div>
               <h2><%= spot.name_en %></h2>
+              <% if @coordinates && spot.distance.present? %>
+                <p class="spot-distance"><%= number_with_precision(spot.distance, precision: 1) %> km away</p>
+              <% end %>
               <p><%= spot.description_en.presence || "Discover this infrastructure landmark in Hiroshima." %></p>
               <span class="card-cta">Explore spot <span aria-hidden="true">→</span></span>
             </div>

@@ -17,6 +17,7 @@ class Public::SpotsController < ApplicationController
 
   def show
     @spot = Spot.find(params[:id])
+    @visit = current_user.visits.find_by(spot: @spot) if current_user&.tourist?
   end
 
   private

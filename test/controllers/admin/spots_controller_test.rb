@@ -30,6 +30,7 @@ class Admin::SpotsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "tbody tr", count: 2
     assert_select "td", text: "2" # 行きたい数 = want_to_go 1 + visited 1
+    assert_select "small", text: "※行きたい数＝現在残っている登録人数（訪問済みを含む）。登録解除された人は含みません。"
   end
 
   private

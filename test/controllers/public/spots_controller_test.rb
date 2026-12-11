@@ -8,6 +8,13 @@ class Public::SpotsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".spot-card", count: 2
   end
 
+  test "guests can view a spot and are prompted to log in to save it" do
+    get public_spot_path(spots(:one))
+
+    assert_response :success
+    assert_select "a[href='#{new_session_path}']", text: "Log in to save this spot"
+  end
+
   test "filters spots by category" do
     spots(:one).update!(category: :dam)
 

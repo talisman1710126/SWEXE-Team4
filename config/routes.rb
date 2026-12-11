@@ -5,7 +5,9 @@ Rails.application.routes.draw do
   root "public/spots#index"
 
   namespace :public do
-    resources :spots, only: [:index, :show]
+    resources :spots, only: [:index, :show] do
+      resource :visit, only: [:create, :destroy]
+    end
   end
 
   namespace :admin do

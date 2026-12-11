@@ -6,13 +6,15 @@ Rails.application.routes.draw do
 
   namespace :public do
     resource :stamp_book, only: :show
-    resources :spots, only: [:index, :show] do
-      resource :visit, only: [:create, :destroy]
+    resources :spots, only: %i[index show] do
+      resource :visit, only: %i[create destroy] do
+        post :check_in
+      end
     end
   end
 
   namespace :admin do
-    resources :spots, except: [:show]
+    resources :spots, except: %i[show]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

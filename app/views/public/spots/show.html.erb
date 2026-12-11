@@ -18,7 +18,10 @@
       <% if current_user&.tourist? %>
         <section class="visit-actions" aria-label="Want to go status">
           <% if @visit&.visited? %>
-            <p class="visit-status" role="status">Visited</p>
+            <p class="visit-status" role="status">Checked in!</p>
+            <% if @visit.visited_at %>
+              <p>Visited on <%= @visit.visited_at.strftime("%B %d, %Y at %H:%M") %></p>
+            <% end %>
           <% elsif @visit&.want_to_go? %>
             <p class="visit-status" role="status">Saved</p>
             <%= button_to "Remove from Want to go",
@@ -30,6 +33,35 @@
                   public_spot_visit_path(@spot),
                   method: :post,
                   class: "button button-primary" %>
+          <% end %>
+
+          <% unless @visit&.visited? %>
+            <%= form_with url: check_in_public_spot_visit_path(@spot),
+                  method: :post,
+                  data: {
+                    controller: "check-in",
+                    check_in_latitude_value: @spot.latitude,
+                    check_in_longitude_value: @spot.longitude
+                  } do %>
+              <%= hidden_field_tag :latitude, nil, data: { check_in_target: "latitude" } %>
+              <%= hidden_field_tag :longitude, nil, data: { check_in_target: "longitude" } %>
+              <button type="button"
+                      class="button button-secondary"
+                      data-action="check-in#locate"
+                      data-check-in-target="locationButton">
+                Use my location
+              </button>
+              <button type="submit"
+                      class="button button-primary"
+                      disabled
+                      data-check-in-target="submitButton">
+                Check in
+              </button>
+              <p class="location-status"
+                 role="status"
+                 aria-live="polite"
+                 data-check-in-target="status"></p>
+            <% end %>
           <% end %>
         </section>
       <% elsif current_user.nil? %>

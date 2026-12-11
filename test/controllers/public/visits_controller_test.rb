@@ -47,9 +47,108 @@ class Public::VisitsControllerTest < ActionDispatch::IntegrationTest
 
     get public_spot_path(spots(:one))
 
-    assert_select ".visit-status", text: "Visited"
+    assert_select ".visit-status", text: "Checked in!"
     assert_select "button", text: "Want to go", count: 0
     assert_select "button", text: "Remove from Want to go", count: 0
+  end
+
+  test "checks in within 200 meters including the boundary" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+    spot.update!(latitude: 0, longitude: 0)
+    latitude, longitude = Geocoder::Calculations.endpoint([ 0, 0 ], 0, 0.2, units: :km)
+
+    assert_difference "Visit.count", 1 do
+      post public_check_in_public_spot_visit_path(spot), params: { latitude: latitude, longitude: longitude }
+    end
+
+    visit = Visit.find_by!(user: users(:one), spot: spot)
+    assert_predicate visit, :visited?
+    assert_not_nil visit.visited_at
+    assert_redirected_to public_spot_path(spot)
+    assert_equal "Checked in successfully!", flash[:notice]
+  end
+
+  test "rejects check-in more than 200 meters away" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+    spot.update!(latitude: 0, longitude: 0)
+    latitude, longitude = Geocoder::Calculations.endpoint([ 0, 0 ], 0, 0.201, units: :km)
+
+    assert_no_difference "Visit.count" do
+      post public_check_in_public_spot_visit_path(spot), params: { latitude: latitude, longitude: longitude }
+    end
+
+    assert_redirected_to public_spot_path(spot)
+    assert_equal "You must be within 200 m of this spot to check in.", flash[:alert]
+  end
+
+  test "rejects missing and invalid check-in coordinates" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+    spot.update!(latitude: 0, longitude: 0)
+    invalid_coordinates = [
+      { latitude: 0 },
+      { latitude: "not-a-number", longitude: 0 },
+      { latitude: 91, longitude: 0 },
+      { latitude: 0, longitude: "NaN" }
+    ]
+
+    invalid_coordinates.each do |coordinates|
+      assert_no_difference "Visit.count" do
+        post public_check_in_public_spot_visit_path(spot), params: coordinates
+      end
+
+      assert_redirected_to public_spot_path(spot)
+      assert_equal "Your location is missing or invalid. Please try again.", flash[:alert]
+    end
+  end
+
+  test "updates a want-to-go visit instead of creating another visit" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+    spot.update!(latitude: 0, longitude: 0)
+    wanted = Visit.create!(user: users(:one), spot: spot, status: :want_to_go)
+
+    assert_no_difference "Visit.count" do
+      post public_check_in_public_spot_visit_path(spot), params: { latitude: 0, longitude: 0 }
+    end
+
+    assert_equal wanted, Visit.find_by!(user: users(:one), spot: spot)
+    wanted.reload
+    assert_predicate wanted, :visited?
+    assert_not_nil wanted.visited_at
+  end
+
+  test "does not change the timestamp of an already visited record" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+    spot.update!(latitude: 0, longitude: 0)
+    visited_at = 1.day.ago.change(usec: 0)
+    visited = Visit.create!(user: users(:one), spot: spot, status: :visited, visited_at: visited_at)
+
+    assert_no_difference "Visit.count" do
+      post public_check_in_public_spot_visit_path(spot), params: { latitude: 0, longitude: 0 }
+    end
+
+    assert_equal visited_at, visited.reload.visited_at
+    assert_equal "This spot is already marked as visited.", flash[:notice]
+  end
+
+  test "shows the check-in form only until the spot is visited" do
+    sign_in_as users(:one)
+    spot = spots(:one)
+
+    get public_spot_path(spot)
+    assert_select "button", text: "Use my location"
+    assert_select "button", text: "Check in", disabled: true
+
+    Visit.create!(user: users(:one), spot: spot, status: :visited, visited_at: Time.current)
+    get public_spot_path(spot)
+
+    assert_select ".visit-status", text: "Checked in!"
+    assert_select "button", text: "Check in", count: 0
+    assert_select "p", text: /Visited on/
   end
 
   test "removes only the signed-in user's want-to-go visit" do

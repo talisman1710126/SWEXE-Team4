@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     resources :spots, only: [:index, :show] do
       resource :visit, only: [:create, :destroy]
     end
+    post "spots/:spot_id/visit/check_in", to: "visits#check_in", as: :check_in_public_spot_visit
   end
 
   namespace :admin do

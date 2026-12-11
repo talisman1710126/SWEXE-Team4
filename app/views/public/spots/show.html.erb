@@ -36,7 +36,7 @@
           <% end %>
 
           <% unless @visit&.visited? %>
-            <%= form_with url: public_check_in_public_spot_visit_path(@spot),
+            <%= form_with url: check_in_public_spot_visit_path(@spot),
                   method: :post,
                   data: {
                     controller: "check-in",

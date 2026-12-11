@@ -1,4 +1,6 @@
 class Public::VisitsController < ApplicationController
+  CHECK_IN_RADIUS_KM = 0.2
+
   before_action :require_tourist
   before_action :set_spot
 
@@ -23,7 +25,7 @@ class Public::VisitsController < ApplicationController
       coordinates,
       units: :km
     )
-    if distance_km > 0.2
+    if distance_km > CHECK_IN_RADIUS_KM
       redirect_to public_spot_path(@spot), alert: "You must be within 200 m of this spot to check in."
       return
     end

@@ -273,3 +273,13 @@ a {
   height: 100%;
   border: 0;
 }
+
+/* ---- My Stamp Book（ストーリー5） ---- */
+.stamp-book { max-width: 960px; margin: 0 auto; padding: 24px; }
+.stamp-count { font-size: 1.25rem; }
+.stamp-count strong { font-size: 2rem; }
+.stamp-section { margin-top: 32px; }
+.stamp-list, .want-list { list-style: none; padding: 0; }
+.stamp-item, .want-item { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e7eb; }
+.stamp-mark { display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; background: #1f5f57; color: #fff; font-weight: bold; }
+.stamp-item time { margin-left: auto; color: #6b7280; }

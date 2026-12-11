@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   root "public/spots#index"
 
   namespace :public do
+    resource :stamp_book, only: :show
     resources :spots, only: %i[index show] do
       resource :visit, only: %i[create destroy] do
         post :check_in

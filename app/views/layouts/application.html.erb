@@ -27,6 +27,9 @@
     <nav class="site-nav" aria-label="Main navigation">
       <%= link_to "Infrastructure Spots", root_path, class: "site-brand" %>
       <% if current_user %>
+        <% if current_user.tourist? %>
+          <%= link_to "My Stamps", public_stamp_book_path %>
+        <% end %>
         <% if current_user.admin? %>
           <%= link_to "スポット管理", admin_spots_path %>
         <% end %>

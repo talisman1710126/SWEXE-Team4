@@ -1,0 +1,45 @@
+<% content_for :title, "My Stamp Book" %>
+
+<main class="stamp-book">
+  <header class="page-heading">
+    <p class="eyebrow">MY STAMP BOOK</p>
+    <h1>My Stamp Book</h1>
+    <p class="stamp-count"><strong><%= @stamps.size %></strong> / <%= @total_spots %> stamps collected</p>
+  </header>
+
+  <section class="stamp-section" aria-labelledby="stamps-heading">
+    <h2 id="stamps-heading">Stamps</h2>
+    <% if @stamps.empty? %>
+      <p class="empty-state">No stamps yet. Check in at a spot to get your first stamp.</p>
+    <% else %>
+      <ul class="stamp-list">
+        <% @stamps.each do |visit| %>
+          <li class="stamp-item">
+            <span class="stamp-mark" aria-hidden="true">✓</span>
+            <%= link_to visit.spot.name_en, public_spot_path(visit.spot) %>
+            <span class="category-pill"><%= visit.spot.category.humanize %></span>
+            <% if visit.visited_at %>
+              <time datetime="<%= visit.visited_at.iso8601 %>"><%= visit.visited_at.strftime("%b %-d, %Y") %></time>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <section class="stamp-section" aria-labelledby="wants-heading">
+    <h2 id="wants-heading">Want to go</h2>
+    <% if @wants.empty? %>
+      <p class="empty-state">Your Want to go list is empty. <%= link_to "Find spots", public_spots_path %></p>
+    <% else %>
+      <ul class="want-list">
+        <% @wants.each do |visit| %>
+          <li class="want-item">
+            <%= link_to visit.spot.name_en, public_spot_path(visit.spot) %>
+            <span class="category-pill"><%= visit.spot.category.humanize %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</main>

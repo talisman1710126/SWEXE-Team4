@@ -53,7 +53,11 @@
               </div>
               <h2><%= spot.name_en %></h2>
               <% if @coordinates && spot.distance.present? %>
-                <p class="spot-distance"><%= number_with_precision(spot.distance, precision: 1) %> km away</p>
+                <% if spot.distance < 1 %>
+                  <p class="spot-distance"><%= number_with_precision(spot.distance * 1000, precision: 0) %> m away</p>
+                <% else %>
+                  <p class="spot-distance"><%= number_with_precision(spot.distance, precision: 1) %> km away</p>
+                <% end %>
               <% end %>
               <p><%= spot.description_en.presence || "Discover this infrastructure landmark in Hiroshima." %></p>
               <span class="card-cta">Explore spot <span aria-hidden="true">→</span></span>

@@ -1,3 +1,5 @@
+require "set"
+
 class Public::SpotsController < ApplicationController
   allow_unauthenticated_access only: %i[index show]
 
@@ -7,7 +9,7 @@ class Public::SpotsController < ApplicationController
     @categories = Spot.categories.keys
     @selected_category = params[:category].to_s
     @coordinates = current_coordinates
-    @visited_spot_ids = current_user&.tourist? ? current_user.visits.visited.pluck(:spot_id) : []
+    @visited_spot_ids = current_user&.tourist? ? current_user.visits.visited.pluck(:spot_id).to_set : Set.new
 
     @spots = Spot.with_attached_image
     if @selected_category.present?

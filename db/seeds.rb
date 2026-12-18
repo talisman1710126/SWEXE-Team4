@@ -60,6 +60,12 @@ spots = [
     description_en: "A historic port where ships once waited for the tide. It is the only port in Japan that still has all five Edo-period harbor facilities: the stone lantern lighthouse (Joyato), stone landing steps (Gangi), breakwater, ship-repair yard and guardhouse. The Joyato, built in 1859, is 11 m tall from its underwater base.",
     access: "About 30 min by Tomotetsu Bus from JR Fukuyama Station (south exit), get off at Tomoko, then about 10 min walk",
     latitude: 34.380762, longitude: 133.380111
+  },
+  {
+    name_ja: "二河水源地取入口（導水隧道）", name_en: "Nikō Water Source Intake Tunnel", category: :tunnel,
+    description_en: "A stone tunnel portal built in 1889 in the Nikō Gorge as part of the Imperial Navy's Kure naval district water supply, carrying water to the Miyahara purification plant. A marker stone inscribed \"Kure Chinjufu Water Supply\" sits on top. It is a Registered Tangible Cultural Property of Japan (1998) and has been used as an industrial water source since 1957.",
+    access: "Hiroden Bus (Yakeyama-Kumano-Naeshiro line), get off at 上山手橋, then about 25 min walk. Open at all times.",
+    latitude: 34.26765, longitude: 132.55539
   }
 ]
 
